@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise de Risco de Crime por Localização</title>
+    <!-- Carrega Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        .card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Estilos para a mensagem de carregamento e o spinner */
+        .spinner {
+            border-top-color: #3b82f6;
+            -webkit-animation: spin 1s ease-in-out infinite;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .prediction-bar {
+            transition: width 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-start justify-center p-4 sm:p-8">
+
+    <div class="w-full max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Análise de Risco de Crime</h1>
+            <p class="text-gray-500 mt-2"> - </p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- FORMULÁRIO DE ENTRADA -->
+            <div class="card bg-white p-6 rounded-xl border border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">Detalhes da Localização</h2>
+                
+                <form id="prediction-form" class="space-y-4">
+                    
+                    <!-- Cidade -->
+                    <div>
+                        <label for="cidade" class="block text-sm font-medium text-gray-700">Cidade</label>
+                        <select id="cidade" name="cidade" required class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md border">
+                            <option value="">Selecione a Cidade</option>
+                            <!-- Opções preenchidas via JS a partir de MODEL_DATA -->
+                        </select>
+                    </div>
+
+                    <!-- Bairro -->
+                    <div>
+                        <label for="bairro" class="block text-sm font-medium text-gray-700">Bairro</label>
+                        <select id="bairro" name="bairro" required class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md border">
+                            <option value="">Selecione o Bairro</option>
+                            <!-- Opções preenchidas via JS a partir de MODEL_DATA -->
+                        </select>
+                    </div>
+
+                    <!-- Mês -->
+                    <div>
+                        <label for="mes" class="block text-sm font-medium text-gray-700">Mês do Ocorrido</label>
+                        <select id="mes" name="mes" required class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md border">
+                            <option value="">Selecione o Mês</option>
+                            <!-- Mês do 1 ao 12 -->
+                            <option value="1">1 - Janeiro</option><option value="2">2 - Fevereiro</option><option value="3">3 - Março</option>
+                            <option value="4">4 - Abril</option><option value="5">5 - Maio</option><option value="6">6 - Junho</option>
+                            <option value="7">7 - Julho</option><option value="8">8 - Agosto</option><option value="9">9 - Setembro</option>
+                            <option value="10">10 - Outubro</option><option value="11">11 - Novembro</option><option value="12">12 - Dezembro</option>
+                        </select>
+                    </div>
+
+                    <!-- Dia da Semana -->
+                    <div>
+                        <label for="dia_semana" class="block text-sm font-medium text-gray-700">Dia da Semana</label>
+                        <select id="dia_semana" name="dia_semana" required class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md border">
+                            <option value="">Selecione o Dia</option>
+                            <option value="Segunda-feira">Segunda-feira</option>
+                            <option value="Terça-feira">Terça-feira</option>
+                            <option value="Quarta-feira">Quarta-feira</option>
+                            <option value="Quinta-feira">Quinta-feira</option>
+                            <option value="Sexta-feira">Sexta-feira</option>
+                            <option value="Sábado">Sábado</option>
+                            <option value="Domingo">Domingo</option>
+                        </select>
+                    </div>
+
+                    <!-- Hora -->
+                    <div>
+                        <label for="hora" class="block text-sm font-medium text-gray-700">Hora Aproximada (ex: 15:00)</label>
+                        <input type="time" id="hora" name="hora" required class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md border">
+                    </div>
+
+                    <button type="submit" id="submit-button" class="w-full mt-6 flex justify-center items-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out">
+                        <span id="button-text">Analisar Risco</span>
+                        <div id="loading-spinner" class="spinner h-4 w-4 border-2 border-white rounded-full ml-2 hidden"></div>
+                    </button>
+                </form>
+
+                <!-- Área de Mensagens -->
+                <div id="message-area" class="mt-4 p-3 rounded-md hidden"></div>
+            </div>
+
+            <!-- RESULTADOS DA PREDIÇÃO -->
+            <div class="card bg-white p-6 rounded-xl border border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">Probabilidade de Ocorrência</h2>
+                <ul id="results-list" class="space-y-4">
+                    <li class="text-gray-500 italic">Preencha o formulário e clique em "Analisar Risco" para ver os resultados.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // A variável MODEL_DATA é injetada pelo Flask no template HTML.
+        // Exemplo: const MODEL_DATA = {"cidades": ["Recife", "Olinda"], "bairros_unfiltered": ["Boa Viagem", "Casa Forte", ...], "tipos_crime": ["Roubo", "Homicídio"]};
+
+        const form = document.getElementById('prediction-form');
+        const resultsList = document.getElementById('results-list');
+        const submitButton = document.getElementById('submit-button');
+        const buttonText = document.getElementById('button-text');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const messageArea = document.getElementById('message-area');
+        const cidadeSelect = document.getElementById('cidade');
+        const bairroSelect = document.getElementById('bairro');
+
+        // =====================================================================
+        // FUNÇÕES DA INTERFACE (UI)
+        // =====================================================================
+
+        /**
+         * Alterna o estado de carregamento do botão.
+         * @param {boolean} isLoading - Se True, mostra o spinner.
+         */
+        function showLoading(isLoading) {
+            submitButton.disabled = isLoading;
+            if (isLoading) {
+                buttonText.textContent = 'Analisando...';
+                loadingSpinner.classList.remove('hidden');
+            } else {
+                buttonText.textContent = 'Analisar Risco';
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Exibe mensagens de sucesso ou erro.
+         * @param {string} type - 'success' ou 'error'.
+         * @param {string} message - O texto da mensagem.
+         */
+        function showMessage(type, message) {
+            messageArea.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+            if (type === 'success') {
+                messageArea.classList.add('bg-green-100', 'text-green-700');
+            } else if (type === 'error') {
+                messageArea.classList.add('bg-red-100', 'text-red-700');
+            }
+            messageArea.innerHTML = message;
+        }
+
+        /**
+         * Renderiza os resultados da predição na lista.
+         * @param {Array<Object>} predictions - Lista de objetos {crime, probabilidade}.
+         */
+        function renderResults(predictions) {
+            resultsList.innerHTML = '';
+            
+            // Calcula a probabilidade máxima para normalização da barra
+            const maxProb = predictions.length > 0 ? predictions[0].probabilidade : 0;
+            const isAllZero = maxProb === 0;
+
+            predictions.forEach(item => {
+                const probPercent = (item.probabilidade * 100).toFixed(2);
+                
+                // Normaliza a largura da barra de 0 a 100%
+                let barWidth = 0;
+                if (!isAllZero) {
+                    // Usa a probabilidade relativa ao máximo para a largura visual
+                    barWidth = (item.probabilidade / maxProb) * 100;
+                }
+                
+                // Define a cor da barra baseada na probabilidade (verde baixo, vermelho alto)
+                let barColor = 'bg-blue-200';
+                if (item.probabilidade > 0.3) {
+                    barColor = 'bg-red-500';
+                } else if (item.probabilidade > 0.1) {
+                    barColor = 'bg-orange-400';
+                } else {
+                    barColor = 'bg-green-500';
+                }
+
+                resultsList.innerHTML += `
+                    <li class="p-3 bg-gray-50 rounded-lg">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-medium text-gray-800">${item.crime}</span>
+                            <span class="text-sm font-semibold text-gray-600">${probPercent}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div class="prediction-bar h-2.5 rounded-full ${barColor}" style="width: ${barWidth}%;"></div>
+                        </div>
+                    </li>
+                `;
+            });
+        }
+        
+        // =====================================================================
+        // LÓGICA DE PREENÇÃO DO FORMULÁRIO
+        // =====================================================================
+
+        /**
+         * Preenche as opções de Cidade e Bairro no formulário.
+         */
+        function populateFormOptions() {
+            if (typeof MODEL_DATA === 'undefined') {
+                showMessage('error', 'Erro: Não foi possível carregar os dados de cidades/bairros do backend (MODEL_DATA está faltando).');
+                return;
+            }
+
+            // 1. Preenche Cidades
+            MODEL_DATA.cidades.forEach(cidade => {
+                const option = document.createElement('option');
+                option.value = cidade;
+                option.textContent = cidade;
+                cidadeSelect.appendChild(option);
+            });
+
+            // 2. Preenche Bairros (inicialmente todos, a filtragem é apenas um mock visual)
+            MODEL_DATA.bairros_unfiltered.forEach(bairro => {
+                const option = document.createElement('option');
+                option.value = bairro;
+                option.textContent = bairro;
+                bairroSelect.appendChild(option);
+            });
+        }
+
+
+        // =====================================================================
+        // LÓGICA DE PREDIÇÃO (Conexão Real com o Backend)
+        // =====================================================================
+
+        /**
+         * Função principal que lida com o envio do formulário e chamada da API.
+         */
+        async function handlePrediction(event) {
+            event.preventDefault();
+            showMessage('', ''); // Limpa mensagens anteriores
+            showLoading(true);
+
+            // Coleta os dados do formulário
+            const formData = new FormData(form);
+            const payload = Object.fromEntries(formData.entries());
+
+            try {
+                // Tenta se conectar ao endpoint real do servidor Flask
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({error: 'Resposta inválida do servidor.'}));
+                    throw new Error(`Erro do Servidor: ${errorData.error || response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.sucesso && data.predicao) {
+                    renderResults(data.predicao);
+                    showMessage('success', 'Análise concluída com sucesso! (Dados do modelo real)');
+                } else {
+                    throw new Error('Formato de resposta de predição inesperado.');
+                }
+                
+            } catch (error) {
+                console.error('Erro na predição:', error);
+                showMessage('error', `Ocorreu um erro: ${error.message}. Verifique se o servidor Flask está rodando e se os arquivos .pkl e .json estão na pasta 'models'.`);
+                resultsList.innerHTML = '<li class="text-red-500">Falha na predição.</li>';
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // =====================================================================
+        // INICIALIZAÇÃO
+        // =====================================================================
+        window.onload = () => {
+            populateFormOptions();
+            form.addEventListener('submit', handlePrediction);
+        };
+    </script>
+</body>
+</html>
