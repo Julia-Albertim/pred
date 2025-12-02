@@ -1,398 +1,390 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delegacia 5.0 - Previsão de Riscos</title>
-    <!-- Carrega Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght`500&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Montserrat', 'sans-serif'],
-                        mono: ['Roboto Mono', 'monospace'],
-                    },
-                    colors: {
-                        police: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            600: '#0284c7',
-                            800: '#075985',
-                            900: '#0c4a6e',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #f7fafc; /* Fundo mais claro e estável */
-        }
-        .card {
-            /* Sombra suave e moderna */
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            border: 1px solid #e2e8f0;
-        }
-        /* Classe para remover a seta padrão dos selects e garantir o ícone customizado */
-        .no-native-arrow {
-            appearance: none;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            background-image: none; /* Remove seta customizada injetada anteriormente */
-        }
-        .btn-gradient {
-            background: linear-gradient(to right, #0ea5e9, #0284c7);
-            transition: all 0.3s ease;
-        }
-        .btn-gradient:hover {
-            background: linear-gradient(to right, #0284c7, #0369a1);
-            transform: translateY(-1px);
-            box-shadow: 0 5px 15px -5px rgba(2, 132, 199, 0.5);
-        }
-        /* Transições suaves para a barra de risco */
-        .bar-fill { height: 100%; border-radius: 9999px; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delegacia 5.0 - Previsão de Riscos</title>
 
-        /* FIX FINAL: Centralização vertical ajustada para ícones em campos de formulário */
-        .icon-center-v2 {
-            top: 50%;
-            /* AUMENTADO o ajuste manual para +3.5px para compensar a linha de base do texto */
-            /* Se precisar ajustar, mude o valor '3.5px' abaixo: */
-            transform: translateY(calc(-50% + 11px));
-        }
-    </style>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+            mono: ['Roboto Mono', 'monospace'],
+          },
+          colors: {
+            police: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              600: '#0284c7',
+              800: '#075985',
+              900: '#0c4a6e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f7fafc;
+    }
+
+    .card {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+        0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+
+    .no-native-arrow {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: none;
+    }
+
+    .btn-gradient {
+      background: linear-gradient(to right, #0ea5e9, #0284c7);
+      transition: all 0.3s ease;
+    }
+
+    .btn-gradient:hover {
+      background: linear-gradient(to right, #0284c7, #0369a1);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px -5px rgba(2, 132, 199, 0.5);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .icon-center-v2 {
+      top: 50%;
+      transform: translateY(calc(-50% + 11px));
+    }
+  </style>
 </head>
-<body class="min-h-screen flex items-start justify-center p-4 md:p-8">
 
-    <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-        
-        <!-- Header & Form Section -->
+<body class="min-h-screen flex flex-col bg-gray-50">
+
+  <!-- 🔹 NAV -->
+  <nav class="bg-police-900 text-white shadow-md z-50 w-full">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-14 items-center">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-sky-400">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+          <span class="font-bold text-lg tracking-wide">Delegacia <span class="text-sky-400">5.0</span></span>
+        </div>
+
+        <div class="flex gap-6">
+          <button id="tab-analise" class="tab-btn text-sm font-semibold hover:text-sky-300 border-b-2 border-transparent hover:border-sky-300">Análise de Risco</button>
+          <button id="tab-dashboard" class="tab-btn text-sm font-semibold hover:text-sky-300 border-b-2 border-transparent hover:border-sky-300">Dashboard</button>
+           <button id="tab-chatbot" class="tab-btn text-sm font-semibold hover:text-sky-300 border-b-2 border-transparent hover:border-sky-300">
+    ChatBot
+  </button>
+    </div>
+  </nav>
+
+  <!-- 🔹 CONTEÚDO -->
+  <main class="flex-1 w-full max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- 🟦 Aba 1 -->
+    <section id="content-analise" class="tab-content">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+        <!-- FORM -->
         <div class="card bg-white p-6 sm:p-8 rounded-2xl">
-            <header class="mb-8">
-                <div class="flex items-center gap-3 mb-2">
-                    <div class="bg-police-900 p-2.5 rounded-xl shadow-lg">
-                        <!-- Icone de Segurança -->
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8 text-white">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-2xl md:text-3xl font-bold text-police-900 tracking-tight">Delegacia <span class="text-sky-500">5.0</span></h1>
-                        <p class="text-xs font-mono text-slate-500 uppercase tracking-widest">Previsão de Riscos</p>
-                    </div>
-                </div>
-                <p class="text-slate-600 mt-4">Preencha os dados da ocorrência para calcular a probabilidade de risco baseada em histórico criminal.</p>
-            </header>
-
-            <form id="prediction-form" class="space-y-5">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    
-                    <!-- Cidade -->
-                    <div class="relative">
-                        <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Cidade</label>
-                        <!-- Ícone da Cidade: APLICADO o fix icon-center-v2 -->
-                        <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                        
-                        <select id="cidade" name="cidade" required class="no-native-arrow w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block pl-12 pr-4 py-3 shadow-sm">
-                            <option value="">Selecione a Cidade</option>
-                            <!-- Opções via JS -->
-                        </select>
-                    </div>
-
-                    <!-- Bairro -->
-                    <div class="relative">
-                        <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Bairro</label>
-                         <!-- Ícone do Bairro: APLICADO o fix icon-center-v2 -->
-                        <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                        
-                        <select id="bairro" name="bairro" required class="no-native-arrow w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block pl-12 pr-4 py-3 shadow-sm">
-                            <option value="">Selecione o Bairro</option>
-                        </select>
-                    </div>
-
-                    <!-- Mês -->
-                    <div class="relative">
-                        <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Mês do Ocorrido</label>
-                        <!-- Ícone do Mês: APLICADO o fix icon-center-v2 -->
-                        <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                        
-                        <select id="mes" name="mes" required class="no-native-arrow w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block pl-12 pr-4 py-3 shadow-sm">
-                            <option value="">Selecione o Mês</option>
-                            <option value="1">1 - Janeiro</option><option value="2">2 - Fevereiro</option><option value="3">3 - Março</option>
-                            <option value="4">4 - Abril</option><option value="5">5 - Maio</option><option value="6">6 - Junho</option>
-                            <option value="7">7 - Julho</option><option value="8">8 - Agosto</option><option value="9">9 - Setembro</option>
-                            <option value="10">10 - Outubro</option><option value="11">11 - Novembro</option><option value="12">12 - Dezembro</option>
-                        </select>
-                    </div>
-
-                    <!-- Dia da Semana -->
-                    <div class="relative">
-                        <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Dia da Semana</label>
-                        <!-- Ícone do Dia: APLICADO o fix icon-center-v2 -->
-                        <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                        
-                        <select id="dia_semana" name="dia_semana" required class="no-native-arrow w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block pl-12 pr-4 py-3 shadow-sm">
-                            <option value="">Selecione o Dia</option>
-                            <option value="Segunda-feira">Segunda-feira</option>
-                            <option value="Terça-feira">Terça-feira</option>
-                            <option value="Quarta-feira">Quarta-feira</option>
-                            <option value="Quinta-feira">Quinta-feira</option>
-                            <option value="Sexta-feira">Sexta-feira</option>
-                            <option value="Sábado">Sábado</option>
-                            <option value="Domingo">Domingo</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Hora -->
-                <div class="relative">
-                    <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Hora Aproximada</label>
-                    <!-- Ícone da Hora: APLICADO o fix icon-center-v2 -->
-                    <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    
-                    <input type="time" id="hora" name="hora" required class="w-full pl-12 pr-4 py-3 bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block shadow-sm">
-                </div>
-
-                <button type="submit" id="submit-button" class="btn-gradient w-full text-white font-bold rounded-lg text-sm px-5 py-4 text-center flex items-center justify-center gap-2">
-                    <span id="button-text">ANALISAR RISCO CRIMINAL</span>
-                    <svg id="loading-spinner" class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                </button>
-                
-                <!-- Mensagem de Erro/Sucesso -->
-                <div id="message-area" class="hidden p-4 mt-4 text-sm rounded-lg" role="alert"></div>
-            </form>
-        </div>
-
-        <!-- Results Section -->
-        <div id="results-section" class="card bg-white p-6 sm:p-8 rounded-2xl hidden lg:block opacity-0 transition-opacity duration-500">
-            <h2 class="text-xl font-bold text-police-900 mb-6 flex items-center gap-2">
-                <span class="w-2 h-8 bg-sky-500 rounded-full"></span>
-                Matriz de Risco
-            </h2>
-            
-            <ul id="results-list" class="space-y-5">
-                <!-- Items injetados via JS -->
-                 <li class="text-slate-500 italic text-sm">Os resultados da análise aparecerão aqui.</li>
-            </ul>
-
-            <div class="mt-8 pt-6 border-t border-slate-200 grid grid-cols-3 gap-2 text-center text-xs text-slate-500">
-                <div class="flex flex-col items-center">
-                    <div class="w-full h-1 bg-emerald-500 rounded mb-1"></div>
-                    Baixo (≤ 10%)
-                </div>
-                <div class="flex flex-col items-center">
-                    <div class="w-full h-1 bg-amber-500 rounded mb-1"></div>
-                    Médio (10% - 30%)
-                </div>
-                <div class="flex flex-col items-center">
-                    <div class="w-full h-1 bg-rose-600 rounded mb-1"></div>
-                    Alto (> 30%)
-                </div>
+          <header class="mb-8">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="bg-police-900 p-2.5 rounded-xl shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8 text-white">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+              </div>
+              <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-police-900 tracking-tight">Delegacia <span class="text-sky-500">5.0</span></h1>
+                <p class="text-xs font-mono text-slate-500 uppercase tracking-widest">Previsão de Riscos</p>
+              </div>
             </div>
+            <p class="text-slate-600 mt-4">Preencha os dados da ocorrência para calcular a probabilidade de risco baseada em histórico criminal.</p>
+          </header>
+
+          <form id="prediction-form" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+              <!-- Cidade -->
+              <div class="relative">
+                <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Cidade</label>
+                <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <select id="cidade" name="cidade" required class="no-native-arrow w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block pl-12 pr-4 py-3 shadow-sm">
+                  <option value="">Selecione a Cidade</option>
+                </select>
+              </div>
+
+              <!-- Bairro -->
+              <div class="relative">
+                <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Bairro</label>
+                <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <select id="bairro" name="bairro" required class="no-native-arrow w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block pl-12 pr-4 py-3 shadow-sm">
+                  <option value="">Selecione o Bairro</option>
+                </select>
+              </div>
+
+              <!-- Mês -->
+              <div class="relative">
+                <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Mês</label>
+                <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <select id="mes" name="mes" required class="no-native-arrow w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block pl-12 pr-4 py-3 shadow-sm">
+                  <option value="">Selecione o Mês</option>
+                  <option value="1">Janeiro</option>
+                  <option value="2">Fevereiro</option>
+                  <option value="3">Março</option>
+                  <option value="4">Abril</option>
+                  <option value="5">Maio</option>
+                  <option value="6">Junho</option>
+                  <option value="7">Julho</option>
+                  <option value="8">Agosto</option>
+                  <option value="9">Setembro</option>
+                  <option value="10">Outubro</option>
+                  <option value="11">Novembro</option>
+                  <option value="12">Dezembro</option>
+                </select>
+              </div>
+
+              <!-- Dia da Semana -->
+              <div class="relative">
+                <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Dia da Semana</label>
+                <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <select id="dia_semana" name="dia_semana" required class="no-native-arrow w-full bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block pl-12 pr-4 py-3 shadow-sm">
+                  <option value="">Selecione o Dia</option>
+                  <option value="Segunda-feira">Segunda-feira</option>
+                  <option value="Terça-feira">Terça-feira</option>
+                  <option value="Quarta-feira">Quarta-feira</option>
+                  <option value="Quinta-feira">Quinta-feira</option>
+                  <option value="Sexta-feira">Sexta-feira</option>
+                  <option value="Sábado">Sábado</option>
+                  <option value="Domingo">Domingo</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Hora -->
+            <div class="relative">
+              <label class="block text-sm font-semibold text-police-900 mb-1.5 ml-1">Hora</label>
+              <svg class="absolute left-3 w-5 h-5 text-slate-400 icon-center-v2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <input type="time" id="hora" name="hora" required class="w-full pl-12 pr-4 py-3 bg-white border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block shadow-sm">
+            </div>
+
+            <button type="submit" id="submit-button" class="btn-gradient w-full text-white font-bold rounded-lg text-sm px-5 py-4 flex items-center justify-center gap-2">
+              <span id="button-text">ANALISAR RISCO CRIMINAL</span>
+              <svg id="loading-spinner" class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </button>
+
+            <div id="message-area" class="hidden p-4 mt-4 text-sm rounded-lg" role="alert"></div>
+          </form>
         </div>
 
-    </main>
+        <!-- RESULTADOS -->
+        <div id="results-section" class="card bg-white p-6 sm:p-8 rounded-2xl hidden lg:block opacity-0 transition-opacity duration-500">
+          <h2 class="text-xl font-bold text-police-900 mb-6 flex items-center gap-2">
+            <span class="w-2 h-8 bg-sky-500 rounded-full"></span> Matriz de Risco
+          </h2>
 
-    <script>
-        // Use a variável MODEL_DATA injetada pelo Flask.
-        // Fallback para testes (caso não esteja no ambiente Canvas/Flask)
-        const DATA = typeof MODEL_DATA !== 'undefined' ? MODEL_DATA : {
-            cidades: ["Recife", "Olinda", "Jaboatão"],
-            bairros_unfiltered: ["Boa Viagem", "Casa Forte", "Pina", "Rio Doce", "Candeias"],
-            tipos_crime: ["Roubo", "Furto", "Homicídio", "Agressão"]
-        };
+          <ul id="results-list" class="space-y-5">
+            <li class="text-slate-500 italic text-sm">Os resultados aparecerão aqui.</li>
+          </ul>
 
-        const form = document.getElementById('prediction-form');
-        const resultsList = document.getElementById('results-list');
-        const resultsSection = document.getElementById('results-section');
-        const submitButton = document.getElementById('submit-button');
-        const buttonText = document.getElementById('button-text');
-        const loadingSpinner = document.getElementById('loading-spinner');
-        const messageArea = document.getElementById('message-area');
-        const cidadeSelect = document.getElementById('cidade');
-        const bairroSelect = document.getElementById('bairro');
+          <div class="mt-8 pt-6 border-t border-slate-200 grid grid-cols-3 gap-2 text-center text-xs text-slate-500">
+            <div><div class="w-full h-1 bg-emerald-500 rounded mb-1"></div>Baixo (≤10%)</div>
+            <div><div class="w-full h-1 bg-amber-500 rounded mb-1"></div>Médio (10–30%)</div>
+            <div><div class="w-full h-1 bg-rose-600 rounded mb-1"></div>Alto (>30%)</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        // =====================================================================
-        // FUNÇÕES DA INTERFACE (UI)
-        // =====================================================================
+    <!-- 🟧 Aba 2 -->
+    <section id="content-dashboard" class="tab-content hidden">
+      <div class="bg-white rounded-xl shadow-md p-8">
+        <h2 class="text-2xl font-bold text-police-900 mb-4">📊 Dashboard</h2>
+        <p class="text-gray-600">Em breve: gráficos e estatísticas.</p>
+      </div>
+    </section>
 
-        function showLoading(isLoading) {
-            submitButton.disabled = isLoading;
-            if (isLoading) {
-                buttonText.textContent = 'PROCESSANDO...';
-                loadingSpinner.classList.remove('hidden');
-                submitButton.classList.add('opacity-80', 'cursor-wait');
-            } else {
-                buttonText.textContent = 'ANALISAR RISCO CRIMINAL';
-                loadingSpinner.classList.add('hidden');
-                submitButton.classList.remove('opacity-80', 'cursor-wait');
-            }
-        }
-
-        function showMessage(type, message) {
-            messageArea.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
-            if (message === '') {
-                messageArea.classList.add('hidden');
-                return;
-            }
-            if (type === 'success') {
-                messageArea.classList.add('bg-green-100', 'text-green-700');
-            } else if (type === 'error') {
-                messageArea.classList.add('bg-red-100', 'text-red-700');
-            }
-            messageArea.innerHTML = message;
-            messageArea.classList.remove('hidden');
-        }
-
-        function renderResults(predictions) {
-            resultsList.innerHTML = '';
-            
-            resultsSection.classList.remove('hidden');
-            setTimeout(() => resultsSection.classList.remove('opacity-0'), 50);
-
-            // Ordena por maior probabilidade para que o mais perigoso fique no topo
-            predictions.sort((a, b) => b.probabilidade - a.probabilidade);
-            const maxProb = predictions.length > 0 ? predictions[0].probabilidade : 0;
-            const isAllZero = maxProb === 0;
-
-            predictions.forEach(item => {
-                const probPercent = (item.probabilidade * 100).toFixed(2);
-                
-                let barWidth = 0;
-                if (!isAllZero) {
-                    // Usa a probabilidade relativa ao máximo para a largura visual da barra
-                    barWidth = (item.probabilidade / maxProb) * 100;
-                }
-                
-                // Define as classes de cor com base na probabilidade do item
-                let colorClass = 'bg-emerald-500';
-                let textClass = 'text-emerald-700';
-                
-                if (item.probabilidade > 0.3) { 
-                    colorClass = 'bg-rose-600'; 
-                    textClass = 'text-rose-700'; 
-                } else if (item.probabilidade > 0.1) { 
-                    colorClass = 'bg-amber-500'; 
-                    textClass = 'text-amber-700'; 
-                }
-
-                const li = document.createElement('div');
-                li.innerHTML = `
-                    <div class="flex justify-between items-end mb-1">
-                        <span class="font-semibold text-police-900">${item.crime}</span>
-                        <span class="font-mono font-bold ${textClass}">${probPercent}%</span>
-                    </div>
-                    <div class="bar-container w-full bg-slate-200 rounded-full h-3">
-                        <div class="bar-fill ${colorClass}" style="width: 0%"></div>
-                    </div>
-                `;
-                resultsList.appendChild(li);
-
-                // Inicia a transição da barra
-                setTimeout(() => {
-                    li.querySelector('.bar-fill').style.width = barWidth + '%';
-                }, 100);
-            });
-        }
-        
-        // =====================================================================
-        // LÓGICA DE PREENCHIMENTO DO FORMULÁRIO
-        // =====================================================================
-
-        function populateFormOptions() {
-            if (typeof DATA === 'undefined' || !DATA.cidades || !DATA.bairros_unfiltered) {
-                 showMessage('error', 'Erro: Dados de inicialização (MODEL_DATA) estão incompletos ou não foram carregados.');
-                 return;
-            }
-
-            // 1. Preenche Cidades
-            DATA.cidades.forEach(cidade => {
-                const option = document.createElement('option');
-                option.value = cidade;
-                option.textContent = cidade;
-                cidadeSelect.appendChild(option);
-            });
-
-            // 2. Preenche Bairros
-            DATA.bairros_unfiltered.forEach(bairro => {
-                const option = document.createElement('option');
-                option.value = bairro;
-                option.textContent = bairro;
-                bairroSelect.appendChild(option);
-            });
-        }
-
-        // =====================================================================
-        // LÓGICA DE PREDIÇÃO
-        // =====================================================================
-
-        async function handlePrediction(event) {
-            event.preventDefault();
-            showMessage('', '');
-            showLoading(true);
-
-            const formData = new FormData(form);
-            // ENVIANDO DADOS COMO STRING, CONFORME NECESSÁRIO PELO MODELO ORIGINAL
-            const payload = Object.fromEntries(formData.entries());
-
-            // Garante que o input de hora esteja formatado, embora o modelo provavelmente use apenas a string.
-            if (payload.hora && payload.hora.length === 5 && payload.hora.includes(':')) {
-                // Apenas garante que a hora está no formato HH:MM
-            } else {
-                 showMessage('error', 'Por favor, insira um valor válido para a Hora (HH:MM).');
-                 showLoading(false);
-                 return;
-            }
+    <!-- 🟥 Aba 3 -->
+<section id="content-chatbot" class="tab-content hidden flex justify-start items-center min-h-screen bg-gray-100 pl-12">
+  <div class="bg-white rounded-xl shadow-lg w-[88vw] h-[90vh]">
+    <h2 class="text-2xl font-bold text-police-900 mb-4 p-4 border-bottom">🤖 Chatbot</h2>
+    <iframe 
+      src="http://127.0.0.1:5001" 
+      class="w-full h-[calc(100%-4rem)] rounded-b-xl border-0">
+    </iframe>
+  </div>
+</section>
 
 
-            try {
-                // Tenta se conectar ao endpoint real do servidor Flask
-                const response = await fetch('/predict', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
-                });
 
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({error: 'Resposta inválida do servidor.'}));
-                    throw new Error(`Erro do Servidor: ${errorData.error || response.statusText}`);
-                }
+  </main>
 
-                const data = await response.json();
+  <!-- 🔹 SCRIPT PRINCIPAL -->
+  <script>
+    // troca de abas
+    window.addEventListener('DOMContentLoaded', () => {
+      const tabs = document.querySelectorAll('.tab-btn');
+      const contents = document.querySelectorAll('.tab-content');
 
-                if (data.sucesso && data.predicao) {
-                    renderResults(data.predicao);
-                    showMessage('success', 'Análise de risco concluída com sucesso!');
-                    
-                    // Rola para a seção de resultados em dispositivos móveis
-                    if(window.innerWidth < 1024) {
-                        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                } else {
-                    throw new Error('Formato de resposta de predição inesperado ou sucesso: false.');
-                }
-                
-            } catch (error) {
-                console.error('Erro na predição:', error);
-                // Exibe a mensagem de erro que o usuário original viu.
-                showMessage('error', `Ocorreu um erro na conexão: ${error.message}. Por favor, verifique se o backend está ativo.`);
-            } finally {
-                showLoading(false);
-            }
-        }
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('text-sky-400', 'border-sky-400'));
+          contents.forEach(c => c.classList.add('hidden'));
+          tab.classList.add('text-sky-400', 'border-sky-400');
+          const target = tab.id.replace('tab', 'content');
+          document.getElementById(target).classList.remove('hidden');
+        });
+      });
 
-        window.onload = () => {
-            populateFormOptions();
-            form.addEventListener('submit', handlePrediction);
-        };
-    </script>
+      document.getElementById('tab-analise').classList.add('text-sky-400', 'border-sky-400');
+    });
+
+    // dados de fallback
+    const DATA = typeof MODEL_DATA !== 'undefined' ? MODEL_DATA : {
+      cidades: ["Recife", "Olinda", "Jaboatão"],
+      bairros_unfiltered: ["Boa Viagem", "Casa Forte", "Pina", "Rio Doce", "Candeias"],
+      tipos_crime: ["Roubo", "Furto", "Homicídio", "Agressão"]
+    };
+
+    const form = document.getElementById('prediction-form');
+    const resultsList = document.getElementById('results-list');
+    const resultsSection = document.getElementById('results-section');
+    const submitButton = document.getElementById('submit-button');
+    const buttonText = document.getElementById('button-text');
+    const loadingSpinner = document.getElementById('loading-spinner');
+    const messageArea = document.getElementById('message-area');
+    const cidadeSelect = document.getElementById('cidade');
+    const bairroSelect = document.getElementById('bairro');
+
+    function showLoading(isLoading) {
+      submitButton.disabled = isLoading;
+      if (isLoading) {
+        buttonText.textContent = 'PROCESSANDO...';
+        loadingSpinner.classList.remove('hidden');
+        submitButton.classList.add('opacity-80', 'cursor-wait');
+      } else {
+        buttonText.textContent = 'ANALISAR RISCO CRIMINAL';
+        loadingSpinner.classList.add('hidden');
+        submitButton.classList.remove('opacity-80', 'cursor-wait');
+      }
+    }
+
+    function showMessage(type, message) {
+      messageArea.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+      if (message === '') {
+        messageArea.classList.add('hidden');
+        return;
+      }
+      if (type === 'success') {
+        messageArea.classList.add('bg-green-100', 'text-green-700');
+      } else if (type === 'error') {
+        messageArea.classList.add('bg-red-100', 'text-red-700');
+      }
+      messageArea.innerHTML = message;
+      messageArea.classList.remove('hidden');
+    }
+
+    function renderResults(predictions) {
+      resultsList.innerHTML = '';
+      resultsSection.classList.remove('hidden');
+      setTimeout(() => resultsSection.classList.remove('opacity-0'), 50);
+
+      predictions.sort((a, b) => b.probabilidade - a.probabilidade);
+      const maxProb = predictions.length > 0 ? predictions[0].probabilidade : 0;
+      const isAllZero = maxProb === 0;
+
+      predictions.forEach(item => {
+        const probPercent = (item.probabilidade * 100).toFixed(2);
+        let barWidth = !isAllZero ? (item.probabilidade / maxProb) * 100 : 0;
+        let colorClass = 'bg-emerald-500';
+        let textClass = 'text-emerald-700';
+        if (item.probabilidade > 0.3) { colorClass = 'bg-rose-600'; textClass = 'text-rose-700'; }
+        else if (item.probabilidade > 0.1) { colorClass = 'bg-amber-500'; textClass = 'text-amber-700'; }
+
+        const li = document.createElement('div');
+        li.innerHTML = `
+          <div class="flex justify-between items-end mb-1">
+            <span class="font-semibold text-police-900">${item.crime}</span>
+            <span class="font-mono font-bold ${textClass}">${probPercent}%</span>
+          </div>
+          <div class="bar-container w-full bg-slate-200 rounded-full h-3">
+            <div class="bar-fill ${colorClass}" style="width: 0%"></div>
+          </div>
+        `;
+        resultsList.appendChild(li);
+        setTimeout(() => { li.querySelector('.bar-fill').style.width = barWidth + '%'; }, 100);
+      });
+    }
+
+    function populateFormOptions() {
+      if (!DATA.cidades || !DATA.bairros_unfiltered) return;
+      DATA.cidades.forEach(c => {
+        const o = document.createElement('option'); o.value = c; o.textContent = c; cidadeSelect.appendChild(o);
+      });
+      DATA.bairros_unfiltered.forEach(b => {
+        const o = document.createElement('option'); o.value = b; o.textContent = b; bairroSelect.appendChild(o);
+      });
+    }
+
+    async function handlePrediction(event) {
+      event.preventDefault();
+      showMessage('', '');
+      showLoading(true);
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (data.sucesso && data.predicao) {
+          renderResults(data.predicao);
+          showMessage('success', 'Análise concluída com sucesso!');
+          if (window.innerWidth < 1024) resultsSection.scrollIntoView({ behavior: 'smooth' });
+        } else throw new Error('Formato de resposta inválido.');
+      } catch (err) {
+        console.error(err);
+        showMessage('error', 'Erro: ' + err.message);
+      } finally { showLoading(false); }
+    }
+
+    window.onload = () => {
+      populateFormOptions();
+      form.addEventListener('submit', handlePrediction);
+    };
+  </script>
 </body>
 </html>
