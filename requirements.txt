@@ -6,3 +6,4 @@ seaborn
 flask
 pickle5
 json5
+imbalanced-learn

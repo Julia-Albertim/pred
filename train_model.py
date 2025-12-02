@@ -21,7 +21,7 @@ print("="*80)
 print()
 
 # --- [1/6] Carregar dados e Engenharia de Features (Apenas Requeridas) ---
-print("[1/6] Carregando dados e aplicando Engenharia de Features nas 5 variáveis solicitadas...")
+print("[1/6] Carregando dados e aplicando Engenharia de Features nas 5 variáveis")
 df = pd.read_csv('crimes_pe.csv')
 
 # Conversão de tipos e limpeza básica nas colunas USADAS
@@ -109,7 +109,7 @@ print()
 # --- [5/6] Relatório detalhado ---
 print("[5/6] Relatório detalhado na base de teste:")
 print()
-print(classification_report(y_test, y_pred, target_names=encoders['tipo_crime'].classes_))
+print(classification_report(y_test, y_pred, zero_division=0, target_names=encoders['tipo_crime'].classes_))
 print()
 
 # --- [6/6] Salvamento de Artefatos (ESTRITO) ---

@@ -1,6 +1,6 @@
 {
   "modelo_nome": "Random Forest Classifier",
-  "accuracy": 0.2639166666666667,
+  "accuracy": 0.6694166666666667,
   "features_usadas": [
     "cidade",
     "bairro",
@@ -78,5 +78,5 @@
     "Vila Rica",
     "Águas Compridas"
   ],
-  "data_treino": "2025-12-01 17:30:05"
+  "data_treino": "2025-12-01 20:44:53"
 }
